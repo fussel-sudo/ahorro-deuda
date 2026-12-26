@@ -1,0 +1,1476 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#ffffff" />
+  <meta name="description" content="Calculadora financiera personal — Ahorro y Deuda" />
+  <title>Calculadora Financiera — Ahorro y Deuda</title>
+
+  <link rel="manifest" href="manifest.json" />
+  <link rel="icon" type="image/svg+xml" href="icons/icon-192.svg" />
+  <link rel="apple-touch-icon" href="icons/icon-192.svg" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="Finanzas" />
+  <meta name="mobile-web-app-capable" content="yes" />
+
+  <style>
+    :root {
+      --bg: #f6f7f9;
+      --surface: #ffffff;
+      --surface-2: #fbfcfd;
+      --border: #e3e6ea;
+      --border-strong: #c9ced6;
+      --text: #111827;
+      --muted: #6b7280;
+
+      --accent: #1a237e;
+      --accent-strong: #2a3eb1;
+      --accent-soft: rgba(26, 35, 126, 0.10);
+
+      --petrol: #0e4d5c;
+      --petrol-strong: #146b7a;
+      --petrol-soft: rgba(14, 77, 92, 0.10);
+
+      --ok: #15803d;
+      --ok-soft: rgba(21, 128, 61, 0.08);
+      --warn: #b45309;
+      --warn-soft: rgba(180, 83, 9, 0.08);
+      --danger: #b91c1c;
+      --danger-soft: rgba(185, 28, 28, 0.08);
+      --radius: 10px;
+      --font: -apple-system, BlinkMacSystemFont, "Inter", "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", monospace;
+    }
+
+    html[data-theme="dark"] {
+      --bg: #0d1117;
+      --surface: #161b22;
+      --surface-2: #1c222b;
+      --border: #2a3138;
+      --border-strong: #3c4652;
+      --text: #e6edf3;
+      --muted: #8b949e;
+
+      --accent: #7c8cff;
+      --accent-strong: #9aa6ff;
+      --accent-soft: rgba(124, 140, 255, 0.14);
+
+      --petrol: #2fb3c9;
+      --petrol-strong: #4cc9dd;
+      --petrol-soft: rgba(47, 179, 201, 0.14);
+
+      --ok: #3fb950;
+      --ok-soft: rgba(63, 185, 80, 0.12);
+      --warn: #d29922;
+      --warn-soft: rgba(210, 153, 34, 0.12);
+      --danger: #f85149;
+      --danger-soft: rgba(248, 81, 73, 0.12);
+    }
+
+    * { box-sizing: border-box; }
+    html, body { height: 100%; }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font);
+      font-size: 14px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .num { font-variant-numeric: tabular-nums; }
+
+    .app {
+      max-width: 560px;
+      margin: 0 auto;
+      padding: 14px 12px 96px;
+    }
+
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .brand { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .brand h1 { margin: 0; font-size: 17px; font-weight: 700; letter-spacing: -0.01em; }
+    .brand span { font-size: 11px; color: var(--muted); }
+
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+
+    .icon-btn {
+      width: 38px; height: 38px;
+      display: inline-flex; align-items: center; justify-content: center;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 16px;
+      cursor: pointer;
+    }
+    .icon-btn:hover { border-color: var(--border-strong); }
+
+    .grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 14px;
+    }
+
+    .card h2 {
+      margin: 0 0 10px;
+      font-size: 12px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--petrol);
+    }
+
+    .card h3 { margin: 0 0 8px; font-size: 13px; font-weight: 700; }
+
+    .kpi-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    @media (min-width: 720px) { .kpi-row { grid-template-columns: repeat(4, 1fr); } }
+
+    .kpi-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+    }
+
+    .kpi { display: flex; flex-direction: column; gap: 3px; }
+    .kpi .label { font-size: 11px; color: var(--muted); }
+    .kpi .value { font-size: 22px; font-weight: 700; letter-spacing: -0.02em; }
+    .kpi .sub { font-size: 10px; color: var(--muted); }
+
+    .field { margin-bottom: 10px; }
+    .field label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+
+    input[type="number"], input[type="text"], input[type="date"], select {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 11px 12px;
+      font: inherit;
+      font-size: 15px;
+    }
+    input:focus, select:focus { outline: 2px solid var(--accent-soft); border-color: var(--accent); }
+
+    .row-2 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    .row-3 { display: grid; grid-template-columns: 1fr; gap: 10px; }
+    @media (min-width: 560px) {
+      .row-2 { grid-template-columns: 1fr 1fr; }
+      .row-3 { grid-template-columns: 1fr 1fr 1fr; }
+    }
+
+    .pills { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 10px; }
+    .pill {
+      padding: 9px 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .pill.active { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+
+    .bar-track {
+      position: relative;
+      height: 9px;
+      border-radius: 999px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      overflow: hidden;
+    }
+    .bar-fill { height: 100%; border-radius: 999px; transition: width .25s ease; }
+    .bar-fill.ok { background: var(--ok); }
+    .bar-fill.warn { background: var(--warn); }
+    .bar-fill.danger { background: var(--danger); }
+    .bar-fill.accent { background: var(--accent); }
+    .bar-fill.petrol { background: var(--petrol); }
+
+    .health-list { display: flex; flex-direction: column; gap: 8px; }
+    .health-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 12px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface-2);
+    }
+    .health-item .h-left { min-width: 0; }
+    .health-item .h-title { font-size: 13px; font-weight: 600; }
+    .health-item .h-desc { font-size: 11px; color: var(--muted); }
+    .status-dot { width: 10px; height: 10px; border-radius: 999px; flex-shrink: 0; background: var(--muted); }
+    .status-dot.ok { background: var(--ok); }
+    .status-dot.warn { background: var(--warn); }
+    .status-dot.danger { background: var(--danger); }
+
+    .table { width: 100%; border-collapse: collapse; font-size: 13px; }
+    .table th, .table td { padding: 9px 6px; border-bottom: 1px solid var(--border); text-align: right; }
+    .table th:first-child, .table td:first-child { text-align: left; }
+    .table th { font-size: 10px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); font-weight: 600; }
+    .table tr:last-child td { border-bottom: 0; }
+
+    .btn {
+      font: inherit; cursor: pointer;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--text);
+      padding: 11px 14px;
+      font-size: 14px;
+      font-weight: 600;
+      touch-action: manipulation;
+    }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+    .btn.primary:hover { background: var(--accent-strong); }
+    .btn.petrol { background: var(--petrol); border-color: var(--petrol); color: #fff; }
+    .btn.petrol:hover { background: var(--petrol-strong); }
+    .btn.ok { background: var(--ok); border-color: var(--ok); color: #fff; }
+    .btn.danger { color: var(--danger); border-color: var(--danger); background: transparent; }
+    .btn-row { display: flex; gap: 8px; flex-wrap: wrap; }
+    .btn-row .btn { flex: 1 1 auto; }
+
+    .note { font-size: 12px; color: var(--muted); margin: 0 0 10px; }
+
+    .tabbar {
+      position: fixed; left: 0; right: 0; bottom: 0;
+      background: var(--surface);
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(4, 1fr);
+      max-width: 560px; margin: 0 auto;
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 20;
+    }
+    .tab {
+      border: 0; border-radius: 0; background: transparent;
+      color: var(--muted); padding: 12px 4px;
+      font-size: 11px; font-weight: 600; cursor: pointer;
+    }
+    .tab.active { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    .toast {
+      position: fixed; left: 50%; bottom: 68px;
+      transform: translateX(-50%);
+      background: var(--petrol); color: #fff;
+      padding: 8px 14px; border-radius: 999px;
+      font-size: 12px; font-weight: 600;
+      opacity: 0; pointer-events: none;
+      transition: opacity .2s ease; z-index: 30;
+    }
+    .toast.show { opacity: 1; }
+
+    .debt-item, .goal-item, .reminder-item {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 11px 12px;
+      border: 1px solid var(--border); border-radius: 8px;
+      background: var(--surface-2); margin-bottom: 8px;
+    }
+    .debt-item .d-meta, .goal-item .g-meta, .reminder-item .r-meta { min-width: 0; }
+    .debt-item strong, .goal-item strong, .reminder-item strong { display: block; font-size: 13px; }
+    .debt-item span, .goal-item span, .reminder-item span { font-size: 11px; color: var(--muted); }
+
+    .mini-stat {
+      background: var(--surface-2); border: 1px solid var(--border);
+      border-radius: 8px; padding: 10px;
+    }
+    .mini-stat span { display: block; font-size: 10px; color: var(--muted); }
+    .mini-stat strong { display: block; font-size: 15px; margin-top: 2px; }
+
+    .divider { height: 1px; background: var(--border); margin: 12px 0; }
+
+    /* Banner de recordatorios */
+    .reminder-banner {
+      display: none;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 11px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--warn);
+      background: var(--warn-soft);
+      margin-bottom: 12px;
+      font-size: 12px;
+    }
+    .reminder-banner.show { display: flex; }
+    .reminder-banner strong { display: block; font-size: 13px; }
+    .reminder-banner span { display: block; font-size: 11px; color: var(--muted); }
+    .reminder-banner .rb-close {
+      border: 0; background: transparent; color: var(--muted);
+      font-size: 16px; cursor: pointer; padding: 0 4px;
+    }
+
+    .reminder-tag {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 999px;
+      background: var(--warn-soft);
+      color: var(--warn);
+      margin-left: 6px;
+    }
+    .reminder-tag.danger { background: var(--danger-soft); color: var(--danger); }
+
+    /* Switch de notificaciones */
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between;
+      gap: 10px; padding: 10px 0;
+    }
+    .switch-row .s-info { min-width: 0; }
+    .switch-row .s-title { font-size: 13px; font-weight: 600; }
+    .switch-row .s-desc { font-size: 11px; color: var(--muted); }
+    .switch {
+      position: relative;
+      width: 44px; height: 24px;
+      flex-shrink: 0;
+    }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .switch .slider {
+      position: absolute; inset: 0;
+      background: var(--border-strong);
+      border-radius: 999px;
+      cursor: pointer;
+      transition: background .2s;
+    }
+    .switch .slider::before {
+      content: "";
+      position: absolute; left: 3px; top: 3px;
+      width: 18px; height: 18px;
+      background: #fff; border-radius: 999px;
+      transition: transform .2s;
+    }
+    .switch input:checked + .slider { background: var(--accent); }
+    .switch input:checked + .slider::before { transform: translateX(20px); }
+
+    @media (min-width: 860px) {
+      .app { max-width: 1080px; padding: 20px 16px 96px; }
+      .grid { grid-template-columns: repeat(12, 1fr); gap: 14px; }
+      .col-8 { grid-column: span 8; }
+      .col-4 { grid-column: span 4; }
+      .col-6 { grid-column: span 6; }
+      .col-12 { grid-column: span 12; }
+      .tabbar { max-width: 1080px; }
+      .brand h1 { font-size: 19px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <header>
+      <div class="brand">
+        <h1>Calculadora Financiera</h1>
+        <span>Ahorro y Deuda · MXN</span>
+      </div>
+      <div class="header-actions">
+        <button id="themeToggle" class="icon-btn" type="button" aria-label="Cambiar tema">🌙</button>
+        <button id="installBtn" class="btn petrol" type="button" style="display:none;">Instalar</button>
+      </div>
+    </header>
+
+    <!-- ===================== RESUMEN ===================== -->
+    <section id="panel-resumen" class="panel active">
+      <div class="grid">
+        <!-- Banner de recordatorio de pago -->
+        <div class="col-12">
+          <div id="reminderBanner" class="reminder-banner">
+            <div>
+              <strong id="reminderBannerTitle">Pago próximo</strong>
+              <span id="reminderBannerBody"></span>
+            </div>
+            <button id="reminderBannerClose" class="rb-close" type="button" aria-label="Cerrar aviso">✕</button>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="kpi-row">
+            <div class="kpi-box">
+              <div class="kpi">
+                <span class="label">Ingreso neto</span>
+                <span id="kpiIncome" class="value num">$0</span>
+                <span class="sub">Base de cálculo</span>
+              </div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi">
+                <span class="label">Flujo libre</span>
+                <span id="kpiFreeFlow" class="value num">$0</span>
+                <span class="sub">Después de todo</span>
+              </div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi">
+                <span class="label">Tasa de ahorro</span>
+                <span id="kpiSavingsRate" class="value num">0%</span>
+                <span class="sub">Ahorro / ingreso</span>
+              </div>
+            </div>
+            <div class="kpi-box">
+              <div class="kpi">
+                <span class="label">Endeudamiento</span>
+                <span id="kpiDebtRatio" class="value num">0%</span>
+                <span class="sub">Deuda / ingreso</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-8">
+          <div class="card">
+            <h2>Distribución del ingreso</h2>
+            <div class="pills" id="profilePills">
+              <button type="button" class="pill" data-profile="50/30/20">50 / 30 / 20</button>
+              <button type="button" class="pill active" data-profile="60/10/30">60 / 10 / 30</button>
+              <button type="button" class="pill" data-profile="50/20/30">50 / 20 / 30</button>
+            </div>
+
+            <div id="distributionBars"></div>
+
+            <div class="divider"></div>
+            <div class="row-2">
+              <div class="field">
+                <label for="incomeNet">Ingreso neto mensual (MXN)</label>
+                <input id="incomeNet" type="number" min="0" step="any" class="num" />
+              </div>
+              <div class="field">
+                <label for="incomeVariable">Ingreso variable promedio</label>
+                <input id="incomeVariable" type="number" min="0" step="any" class="num" />
+              </div>
+            </div>
+            <p class="note">El ingreso variable se suma de forma conservadora al neto para calcular topes.</p>
+          </div>
+        </div>
+
+        <div class="col-4">
+          <div class="card">
+            <h2>Salud financiera</h2>
+            <div class="health-list" id="healthList"></div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <h2>Flujo de efectivo mensual</h2>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Concepto</th>
+                  <th>Monto (MXN)</th>
+                  <th>% ingreso</th>
+                </tr>
+              </thead>
+              <tbody id="cashflowBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== DEUDA ===================== -->
+    <section id="panel-deuda" class="panel">
+      <div class="grid">
+        <div class="col-12">
+          <div class="card">
+            <h2>Deudas</h2>
+            <p class="note">Registra cada deuda con saldo, tasa anual (APR), pago mínimo y día de pago para recibir recordatorios.</p>
+            <div class="row-3">
+              <div class="field">
+                <label for="debtName">Nombre</label>
+                <input id="debtName" type="text" placeholder="Tarjeta BBVA" />
+              </div>
+              <div class="field">
+                <label for="debtBalance">Saldo (MXN)</label>
+                <input id="debtBalance" type="number" min="0" step="any" class="num" placeholder="15000" />
+              </div>
+              <div class="field">
+                <label for="debtApr">Tasa anual (%)</label>
+                <input id="debtApr" type="number" min="0" max="200" step="any" class="num" placeholder="42" />
+              </div>
+            </div>
+            <div class="row-3">
+              <div class="field">
+                <label for="debtMin">Pago mínimo mensual</label>
+                <input id="debtMin" type="number" min="0" step="any" class="num" placeholder="800" />
+              </div>
+              <div class="field">
+                <label for="debtPayDay">Día de pago (1-31)</label>
+                <input id="debtPayDay" type="number" min="1" max="31" step="1" class="num" placeholder="15" />
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button id="addDebtBtn" class="btn primary" type="button" style="width:100%;">Agregar deuda</button>
+              </div>
+            </div>
+            <div id="debtList"></div>
+
+            <div class="divider"></div>
+            <div class="row-2">
+              <div class="field">
+                <label for="extraPayment">Pago extra mensual a capital</label>
+                <input id="extraPayment" type="number" min="0" step="any" class="num" />
+              </div>
+              <div class="field">
+                <label for="strategy">Estrategia</label>
+                <select id="strategy">
+                  <option value="avalanche">Avalancha (mayor tasa primero)</option>
+                  <option value="snowball">Bola de nieve (menor saldo primero)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="kpi-row" style="margin-top:10px;">
+              <div class="mini-stat">
+                <span>Interés mensual actual</span>
+                <strong id="debtMonthlyInterest" class="num">$0</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Meses para liquidar</span>
+                <strong id="debtMonths" class="num">—</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Interés total estimado</span>
+                <strong id="debtTotalInterest" class="num">$0</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Fecha estimada de libertad</span>
+                <strong id="debtFreeDate" class="num">—</strong>
+              </div>
+            </div>
+
+            <div class="divider"></div>
+            <h3>Simulador: ¿y si abono más?</h3>
+            <div class="row-2">
+              <div class="field">
+                <label for="simExtra">Abono extra adicional (MXN)</label>
+                <input id="simExtra" type="number" min="0" step="any" class="num" placeholder="500" />
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button id="simulateBtn" class="btn petrol" type="button" style="width:100%;">Simular</button>
+              </div>
+            </div>
+            <div id="simResult" class="note"></div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <h2>Proyección a 12 meses</h2>
+            <table class="table">
+              <thead>
+                <tr>
+                  <th>Mes</th>
+                  <th>Deuda</th>
+                  <th>Interés</th>
+                  <th>Fondo</th>
+                </tr>
+              </thead>
+              <tbody id="projectionBody"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AHORRO ===================== -->
+    <section id="panel-ahorro" class="panel">
+      <div class="grid">
+        <div class="col-6">
+          <div class="card">
+            <h2>Fondo de emergencia</h2>
+            <div class="row-2">
+              <div class="field">
+                <label for="emergencyCurrent">Fondo actual (MXN)</label>
+                <input id="emergencyCurrent" type="number" min="0" step="any" class="num" />
+              </div>
+              <div class="field">
+                <label for="emergencyMonths">Meses de cobertura meta</label>
+                <select id="emergencyMonths">
+                  <option value="3">3 meses</option>
+                  <option value="6" selected>6 meses</option>
+                  <option value="12">12 meses</option>
+                </select>
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="monthlyEssentials">Gasto básico mensual</label>
+                <input id="monthlyEssentials" type="number" min="0" step="any" class="num" />
+              </div>
+              <div class="field">
+                <label for="monthlySaving">Ahorro mensual actual</label>
+                <input id="monthlySaving" type="number" min="0" step="any" class="num" />
+              </div>
+            </div>
+
+            <div class="bar-track" style="margin:10px 0 6px;">
+              <div id="emergencyBar" class="bar-fill petrol" style="width:0%;"></div>
+            </div>
+            <div class="note" id="emergencySummary"></div>
+
+            <div class="row-2" style="margin-top:10px;">
+              <div class="mini-stat">
+                <span>Meta del fondo</span>
+                <strong id="emergencyGoal" class="num">$0</strong>
+              </div>
+              <div class="mini-stat">
+                <span>Días de cobertura</span>
+                <strong id="emergencyDays" class="num">0</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-6">
+          <div class="card">
+            <h2>Metas de ahorro</h2>
+            <p class="note">Agrega metas con monto y plazo para estimar la aportación mensual necesaria.</p>
+            <div class="row-3">
+              <div class="field">
+                <label for="goalName">Nombre</label>
+                <input id="goalName" type="text" placeholder="Viaje" />
+              </div>
+              <div class="field">
+                <label for="goalTarget">Meta (MXN)</label>
+                <input id="goalTarget" type="number" min="1" step="any" class="num" placeholder="30000" />
+              </div>
+              <div class="field">
+                <label for="goalMonths">Meses plazo</label>
+                <input id="goalMonths" type="number" min="1" step="1" class="num" placeholder="12" />
+              </div>
+            </div>
+            <div class="row-2">
+              <div class="field">
+                <label for="goalSaved">Ya ahorrado (MXN)</label>
+                <input id="goalSaved" type="number" min="0" step="any" class="num" placeholder="0" />
+              </div>
+              <div class="field" style="display:flex;align-items:flex-end;">
+                <button id="addGoalBtn" class="btn primary" type="button" style="width:100%;">Agregar meta</button>
+              </div>
+            </div>
+            <div id="goalList"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================== AJUSTES ===================== -->
+    <section id="panel-ajustes" class="panel">
+      <div class="grid">
+        <div class="col-12">
+          <div class="card">
+            <h2>Recordatorios de pago</h2>
+            <p class="note">Aquí se listan los próximos pagos según el día configurado en cada deuda.</p>
+            <div id="reminderList"></div>
+
+            <div class="divider"></div>
+            <div class="switch-row">
+              <div class="s-info">
+                <div class="s-title">Notificaciones del navegador</div>
+                <div class="s-desc">Avisarte el día del pago (requiere permiso).</div>
+              </div>
+              <label class="switch">
+                <input id="notifyToggle" type="checkbox" />
+                <span class="slider"></span>
+              </label>
+            </div>
+            <div class="btn-row" style="margin-top:8px;">
+              <button id="testNotifyBtn" class="btn" type="button">Probar notificación</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <h2>Ajustes y datos</h2>
+            <p class="note">Tus datos se guardan solo en este dispositivo (localStorage).</p>
+            <div class="btn-row">
+              <button id="exportExcelBtn" class="btn petrol" type="button">Exportar Excel</button>
+              <button id="resetBtn" class="btn danger" type="button">Reiniciar datos</button>
+            </div>
+            <div class="divider"></div>
+            <p class="note">
+              La calculadora usa la regla de distribución seleccionada en el Resumen. El pago extra y la estrategia se configuran en la pestaña Deuda.
+            </p>
+          </div>
+        </div>
+
+        <div class="col-12">
+          <div class="card">
+            <h2>Acerca de</h2>
+            <p class="note">
+              Calculadora financiera personal enfocada en ahorro y deuda. Incluye simulador de pago extra, proyección a 12 meses, semáforo de salud financiera, recordatorios de pago y exportación a Excel.
+            </p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <nav class="tabbar" aria-label="Navegación">
+    <button type="button" class="tab active" data-tab="resumen">Resumen</button>
+    <button type="button" class="tab" data-tab="deuda">Deuda</button>
+    <button type="button" class="tab" data-tab="ahorro">Ahorro</button>
+    <button type="button" class="tab" data-tab="ajustes">Ajustes</button>
+  </nav>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">Guardado</div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "calc_financiera_v1";
+
+      const PROFILES = {
+        "50/30/20": { basicos: 50, deseos: 30, impulso: 20 },
+        "60/10/30": { basicos: 60, deseos: 10, impulso: 30 },
+        "50/20/30": { basicos: 50, deseos: 20, impulso: 30 }
+      };
+
+      const defaultState = {
+        profile: "60/10/30",
+        incomeNet: 20000,
+        incomeVariable: 0,
+        debts: [],
+        extraPayment: 0,
+        strategy: "avalanche",
+        emergencyCurrent: 10000,
+        emergencyMonths: 6,
+        monthlyEssentials: 12000,
+        monthlySaving: 2000,
+        goals: [],
+        theme: "auto",          // "auto" | "light" | "dark"
+        notify: false,
+        notifiedKeys: []        // "debtId-YYYY-MM"
+      };
+
+      let state = loadState();
+      let deferredPrompt = null;
+      let mediaQuery = null;
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (!raw) return JSON.parse(JSON.stringify(defaultState));
+          const merged = Object.assign(JSON.parse(JSON.stringify(defaultState)), JSON.parse(raw));
+          if (!Array.isArray(merged.notifiedKeys)) merged.notifiedKeys = [];
+          return merged;
+        } catch (e) {
+          return JSON.parse(JSON.stringify(defaultState));
+        }
+      }
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function mxn(v) {
+        return new Intl.NumberFormat("es-MX", { style: "currency", currency: "MXN", maximumFractionDigits: 0 }).format(Math.round(v || 0));
+      }
+
+      function pct(v) {
+        return (Math.round((v || 0) * 1000) / 10) + "%";
+      }
+
+      function showToast(msg) {
+        const el = document.getElementById("toast");
+        el.textContent = msg;
+        el.classList.add("show");
+        clearTimeout(showToast._t);
+        showToast._t = setTimeout(() => el.classList.remove("show"), 1800);
+      }
+
+      // ===== TEMA AUTOMÁTICO =====
+      function applyTheme() {
+        const prefersDark = window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches;
+        const effective = state.theme === "auto" ? (prefersDark ? "dark" : "light") : state.theme;
+        document.documentElement.setAttribute("data-theme", effective);
+        const btn = document.getElementById("themeToggle");
+        if (state.theme === "auto") btn.textContent = effective === "dark" ? "🌙" : "☀️";
+        else if (state.theme === "light") btn.textContent = "☀️";
+        else btn.textContent = "🌙";
+        btn.title = state.theme === "auto" ? "Tema automático" : (state.theme === "light" ? "Tema claro" : "Tema oscuro");
+        const metaTheme = document.querySelector('meta[name="theme-color"]');
+        if (metaTheme) metaTheme.setAttribute("content", effective === "dark" ? "#0d1117" : "#ffffff");
+      }
+
+      function cycleTheme() {
+        state.theme = state.theme === "auto" ? "light" : (state.theme === "light" ? "dark" : "auto");
+        saveState();
+        applyTheme();
+        const label = state.theme === "auto" ? "Tema automático" : (state.theme === "light" ? "Tema claro" : "Tema oscuro");
+        showToast(label);
+      }
+
+      function initThemeWatcher() {
+        if (window.matchMedia) {
+          mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
+          const handler = () => { if (state.theme === "auto") applyTheme(); };
+          if (mediaQuery.addEventListener) mediaQuery.addEventListener("change", handler);
+          else if (mediaQuery.addListener) mediaQuery.addListener(handler);
+        }
+      }
+
+      // ===== CÁLCULOS =====
+      function totalIncome() {
+        return Math.max(0, Number(state.incomeNet) || 0) + Math.max(0, Number(state.incomeVariable) || 0);
+      }
+
+      function totalMinPayment() {
+        return state.debts.reduce((s, d) => s + (Number(d.minPayment) || 0), 0);
+      }
+
+      function totalMonthlyInterest() {
+        return state.debts.reduce((s, d) => s + ((Number(d.balance) || 0) * (Number(d.apr) || 0) / 100) / 12, 0);
+      }
+
+      function simulateDebts(extraMonthly) {
+        const debts = state.debts.map(d => ({
+          id: d.id,
+          name: d.name,
+          balance: Number(d.balance) || 0,
+          apr: Number(d.apr) || 0,
+          minPayment: Number(d.minPayment) || 0
+        })).filter(d => d.balance > 0);
+
+        let months = 0;
+        let totalInterest = 0;
+        const projection = [];
+
+        while (debts.some(d => d.balance > 0) && months < 600) {
+          months++;
+          let extra = Math.max(0, extraMonthly);
+          let monthInterest = 0;
+
+          debts.forEach(d => {
+            if (d.balance <= 0) return;
+            const interest = d.balance * (d.apr / 100) / 12;
+            d.balance += interest;
+            monthInterest += interest;
+            totalInterest += interest;
+          });
+
+          debts.forEach(d => {
+            if (d.balance <= 0) return;
+            const pay = Math.min(d.balance, d.minPayment);
+            d.balance -= pay;
+          });
+
+          const order = debts
+            .filter(d => d.balance > 0)
+            .sort((a, b) => state.strategy === "avalanche" ? (b.apr - a.apr) : (a.balance - b.balance));
+
+          for (const d of order) {
+            if (extra <= 0) break;
+            const pay = Math.min(d.balance, extra);
+            d.balance -= pay;
+            extra -= pay;
+          }
+
+          if (months <= 12) {
+            projection.push({
+              month: months,
+              balance: debts.reduce((s, d) => s + Math.max(0, d.balance), 0),
+              interest: monthInterest,
+              emergency: Math.max(0, state.emergencyCurrent + (Number(state.monthlySaving) || 0) * months)
+            });
+          }
+        }
+
+        return {
+          months: months,
+          totalInterest: totalInterest,
+          projection: projection,
+          finished: months < 600
+        };
+      }
+
+      function debtFreeDate(months) {
+        if (!isFinite(months) || months >= 600) return "—";
+        const d = new Date();
+        d.setMonth(d.getMonth() + months);
+        return d.toLocaleDateString("es-MX", { month: "short", year: "numeric" });
+      }
+
+      // ===== RECORDATORIOS =====
+      function daysUntilPayDay(payDay) {
+        const day = Math.min(31, Math.max(1, Number(payDay) || 1));
+        const now = new Date();
+        const year = now.getFullYear();
+        const month = now.getMonth();
+        const lastDay = new Date(year, month + 1, 0).getDate();
+        const target = new Date(year, month, Math.min(day, lastDay));
+        const today = new Date(year, month, now.getDate());
+        let diff = Math.round((target - today) / 86400000);
+        if (diff < 0) {
+          const nextMonthLast = new Date(year, month + 2, 0).getDate();
+          const nextTarget = new Date(year, month + 1, Math.min(day, nextMonthLast));
+          diff = Math.round((nextTarget - today) / 86400000);
+        }
+        return diff;
+      }
+
+      function getUpcomingReminders() {
+        const list = [];
+        state.debts.forEach(d => {
+          if (!d.payDay) return;
+          const days = daysUntilPayDay(d.payDay);
+          list.push({
+            id: d.id,
+            name: d.name || "Deuda",
+            minPayment: Number(d.minPayment) || 0,
+            payDay: Number(d.payDay),
+            days: days
+          });
+        });
+        list.sort((a, b) => a.days - b.days);
+        return list;
+      }
+
+      function renderReminders() {
+        const upcoming = getUpcomingReminders();
+
+        // Banner en resumen: solo si hay pagos en <= 5 días o vencidos hoy
+        const banner = document.getElementById("reminderBanner");
+        const urgent = upcoming.filter(r => r.days <= 5);
+        if (urgent.length > 0 && !state._bannerDismissed) {
+          const first = urgent[0];
+          document.getElementById("reminderBannerTitle").textContent =
+            first.days === 0 ? "Pago hoy: " + first.name : "Pago próximo: " + first.name;
+          document.getElementById("reminderBannerBody").textContent =
+            (first.days === 0 ? "Vence hoy." : "Vence en " + first.days + " día(s).") +
+            " Pago mínimo " + mxn(first.minPayment) +
+            (urgent.length > 1 ? " · y " + (urgent.length - 1) + " más." : ".");
+          banner.classList.add("show");
+        } else {
+          banner.classList.remove("show");
+        }
+
+        // Lista en ajustes
+        const rl = document.getElementById("reminderList");
+        rl.innerHTML = "";
+        if (upcoming.length === 0) {
+          rl.innerHTML = '<div class="note">Sin recordatorios. Agrega una deuda con día de pago.</div>';
+          return;
+        }
+        upcoming.forEach(r => {
+          const el = document.createElement("div");
+          el.className = "reminder-item";
+          const tagClass = r.days <= 1 ? "danger" : (r.days <= 5 ? "" : "");
+          const dayText = r.days === 0 ? "Hoy" : (r.days === 1 ? "Mañana" : "En " + r.days + " días");
+          el.innerHTML =
+            '<div class="r-meta">' +
+            '<strong>' + r.name + '<span class="reminder-tag ' + tagClass + '">' + dayText + '</span></strong>' +
+            '<span>Día de pago: ' + r.payDay + ' · Mínimo ' + mxn(r.minPayment) + '</span>' +
+            '</div>';
+          rl.appendChild(el);
+        });
+
+        // Disparar notificación si está activada y es el día
+        maybeNotify(upcoming);
+      }
+
+      function maybeNotify(upcoming) {
+        if (!state.notify) return;
+        if (!("Notification" in window) || Notification.permission !== "granted") return;
+        const now = new Date();
+        const ym = now.getFullYear() + "-" + String(now.getMonth() + 1).padStart(2, "0");
+        upcoming.forEach(r => {
+          if (r.days !== 0) return;
+          const key = r.id + "-" + ym;
+          if (state.notifiedKeys.indexOf(key) !== -1) return;
+          state.notifiedKeys.push(key);
+          saveState();
+          try {
+            new Notification("Pago hoy: " + r.name, {
+              body: "Pago mínimo " + mxn(r.minPayment) + " · Día " + r.payDay,
+              icon: "icons/icon-192.svg"
+            });
+          } catch (e) {}
+        });
+      }
+
+      // ===== RENDER =====
+      function render() {
+        applyTheme();
+
+        const income = totalIncome();
+        const profile = PROFILES[state.profile] || PROFILES["60/10/30"];
+        const essentialsBudget = income * profile.basicos / 100;
+        const wantsBudget = income * profile.deseos / 100;
+        const impulseBudget = income * profile.impulso / 100;
+
+        const minDebt = totalMinPayment();
+        const extra = Math.max(0, Number(state.extraPayment) || 0);
+        const saving = Math.max(0, Number(state.monthlySaving) || 0);
+        const freeFlow = income - essentialsBudget - wantsBudget - minDebt - extra - saving;
+
+        const savingsRate = income > 0 ? saving / income : 0;
+        const debtRatio = income > 0 ? (minDebt + extra) / income : 0;
+
+        document.getElementById("kpiIncome").textContent = mxn(income);
+        document.getElementById("kpiFreeFlow").textContent = mxn(freeFlow);
+        document.getElementById("kpiSavingsRate").textContent = pct(savingsRate);
+        document.getElementById("kpiDebtRatio").textContent = pct(debtRatio);
+
+        const dist = document.getElementById("distributionBars");
+        dist.innerHTML = "";
+        const rows = [
+          { label: "Básicos", amount: essentialsBudget, color: "accent", pct: profile.basicos },
+          { label: "Deseos", amount: wantsBudget, color: "warn", pct: profile.deseos },
+          { label: "Ahorro e impulso", amount: impulseBudget, color: "petrol", pct: profile.impulso }
+        ];
+        rows.forEach(r => {
+          const wrap = document.createElement("div");
+          wrap.style.marginBottom = "10px";
+          wrap.innerHTML =
+            '<div style="display:flex;justify-content:space-between;font-size:12px;margin-bottom:4px;">' +
+            '<strong>' + r.label + ' (' + r.pct + '%)</strong>' +
+            '<span class="num">' + mxn(r.amount) + '</span>' +
+            '</div>' +
+            '<div class="bar-track"><div class="bar-fill ' + r.color + '" style="width:' + r.pct + '%;"></div></div>';
+          dist.appendChild(wrap);
+        });
+
+        const health = document.getElementById("healthList");
+        health.innerHTML = "";
+        const items = [
+          {
+            title: "Tasa de ahorro",
+            desc: "Recomendado ≥ 20%",
+            status: savingsRate >= 0.2 ? "ok" : savingsRate >= 0.1 ? "warn" : "danger",
+            value: pct(savingsRate)
+          },
+          {
+            title: "Endeudamiento",
+            desc: "Pago de deuda ≤ 36%",
+            status: debtRatio <= 0.36 ? "ok" : debtRatio <= 0.5 ? "warn" : "danger",
+            value: pct(debtRatio)
+          },
+          {
+            title: "Fondo de emergencia",
+            desc: "Meta: " + state.emergencyMonths + " meses",
+            status: (() => {
+              const goal = (Number(state.monthlyEssentials) || 0) * (Number(state.emergencyMonths) || 6);
+              const cur = Number(state.emergencyCurrent) || 0;
+              if (goal <= 0) return "warn";
+              if (cur >= goal) return "ok";
+              if (cur >= goal * 0.5) return "warn";
+              return "danger";
+            })(),
+            value: mxn(state.emergencyCurrent)
+          },
+          {
+            title: "Flujo libre",
+            desc: "Debe ser ≥ 0",
+            status: freeFlow >= 0 ? "ok" : "danger",
+            value: mxn(freeFlow)
+          }
+        ];
+        items.forEach(it => {
+          const el = document.createElement("div");
+          el.className = "health-item";
+          el.innerHTML =
+            '<div class="h-left">' +
+            '<div class="h-title">' + it.title + '</div>' +
+            '<div class="h-desc">' + it.desc + '</div>' +
+            '</div>' +
+            '<div style="display:flex;align-items:center;gap:8px;">' +
+            '<strong class="num">' + it.value + '</strong>' +
+            '<span class="status-dot ' + it.status + '"></span>' +
+            '</div>';
+          health.appendChild(el);
+        });
+
+        const cf = document.getElementById("cashflowBody");
+        cf.innerHTML = "";
+        const cashRows = [
+          ["Ingreso neto", income],
+          ["- Básicos", -essentialsBudget],
+          ["- Deseos", -wantsBudget],
+          ["- Pago mínimo deuda", -minDebt],
+          ["- Pago extra deuda", -extra],
+          ["- Ahorro mensual", -saving],
+          ["= Flujo libre", freeFlow]
+        ];
+        cashRows.forEach(r => {
+          const tr = document.createElement("tr");
+          const p = income > 0 ? (r[1] / income) * 100 : 0;
+          tr.innerHTML =
+            '<td>' + r[0] + '</td>' +
+            '<td class="num">' + mxn(r[1]) + '</td>' +
+            '<td class="num">' + (income > 0 ? pct(p / 100) : "—") + '</td>';
+          if (r[0].startsWith("=")) tr.style.fontWeight = "700";
+          cf.appendChild(tr);
+        });
+
+        document.getElementById("incomeNet").value = state.incomeNet;
+        document.getElementById("incomeVariable").value = state.incomeVariable;
+        document.querySelectorAll("#profilePills .pill").forEach(b => {
+          b.classList.toggle("active", b.dataset.profile === state.profile);
+        });
+
+        document.getElementById("notifyToggle").checked = !!state.notify;
+
+        renderDebts();
+        renderAhorro();
+        renderProjection();
+        renderReminders();
+      }
+
+      function renderDebts() {
+        const list = document.getElementById("debtList");
+        list.innerHTML = "";
+        if (state.debts.length === 0) {
+          list.innerHTML = '<div class="note">Sin deudas registradas. Agrega una arriba.</div>';
+        } else {
+          state.debts.forEach(d => {
+            const el = document.createElement("div");
+            el.className = "debt-item";
+            const payInfo = d.payDay ? " · Pago día " + d.payDay : "";
+            el.innerHTML =
+              '<div class="d-meta">' +
+              '<strong>' + (d.name || "Deuda") + '</strong>' +
+              '<span>Saldo ' + mxn(d.balance) + ' · APR ' + (d.apr || 0) + '% · Mín ' + mxn(d.minPayment) + payInfo + '</span>' +
+              '</div>' +
+              '<button type="button" class="btn danger" data-del-debt="' + d.id + '">Quitar</button>';
+            list.appendChild(el);
+          });
+          list.querySelectorAll("[data-del-debt]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.debts = state.debts.filter(x => x.id !== btn.dataset.delDebt);
+              saveState();
+              render();
+              showToast("Deuda eliminada");
+            });
+          });
+        }
+
+        document.getElementById("extraPayment").value = state.extraPayment;
+        document.getElementById("strategy").value = state.strategy;
+
+        const monthlyInterest = totalMonthlyInterest();
+        const sim = simulateDebts(Math.max(0, Number(state.extraPayment) || 0));
+        document.getElementById("debtMonthlyInterest").textContent = mxn(monthlyInterest);
+        document.getElementById("debtMonths").textContent = sim.finished ? sim.months + " meses" : "—";
+        document.getElementById("debtTotalInterest").textContent = mxn(sim.totalInterest);
+        document.getElementById("debtFreeDate").textContent = debtFreeDate(sim.months);
+      }
+
+      function renderProjection() {
+        const body = document.getElementById("projectionBody");
+        body.innerHTML = "";
+        const sim = simulateDebts(Math.max(0, Number(state.extraPayment) || 0));
+        if (sim.projection.length === 0) {
+          body.innerHTML = '<tr><td colspan="4" class="note">Agrega deudas para ver la proyección.</td></tr>';
+          return;
+        }
+        sim.projection.forEach(p => {
+          const tr = document.createElement("tr");
+          tr.innerHTML =
+            '<td>Mes ' + p.month + '</td>' +
+            '<td class="num">' + mxn(p.balance) + '</td>' +
+            '<td class="num">' + mxn(p.interest) + '</td>' +
+            '<td class="num">' + mxn(p.emergency) + '</td>';
+          body.appendChild(tr);
+        });
+      }
+
+      function renderAhorro() {
+        document.getElementById("emergencyCurrent").value = state.emergencyCurrent;
+        document.getElementById("emergencyMonths").value = state.emergencyMonths;
+        document.getElementById("monthlyEssentials").value = state.monthlyEssentials;
+        document.getElementById("monthlySaving").value = state.monthlySaving;
+
+        const goal = (Number(state.monthlyEssentials) || 0) * (Number(state.emergencyMonths) || 6);
+        const cur = Number(state.emergencyCurrent) || 0;
+        const ratio = goal > 0 ? Math.min(100, (cur / goal) * 100) : 0;
+        document.getElementById("emergencyBar").style.width = ratio + "%";
+        document.getElementById("emergencyGoal").textContent = mxn(goal);
+        const daily = (Number(state.monthlyEssentials) || 0) / 30;
+        document.getElementById("emergencyDays").textContent = daily > 0 ? Math.floor(cur / daily) + " días" : "—";
+        document.getElementById("emergencySummary").textContent =
+          goal > 0
+            ? "Cubres " + pct(cur / goal) + " de tu meta. Faltan " + mxn(Math.max(0, goal - cur)) + "."
+            : "Define tu gasto básico mensual para calcular la meta.";
+
+        const gl = document.getElementById("goalList");
+        gl.innerHTML = "";
+        if (state.goals.length === 0) {
+          gl.innerHTML = '<div class="note">Sin metas registradas.</div>';
+        } else {
+          state.goals.forEach(g => {
+            const needed = Math.max(0, (Number(g.target) || 0) - (Number(g.saved) || 0));
+            const monthly = g.months > 0 ? needed / g.months : needed;
+            const el = document.createElement("div");
+            el.className = "goal-item";
+            el.innerHTML =
+              '<div class="g-meta">' +
+              '<strong>' + (g.name || "Meta") + '</strong>' +
+              '<span>Meta ' + mxn(g.target) + ' · ' + g.months + ' meses · ' + mxn(monthly) + '/mes</span>' +
+              '</div>' +
+              '<button type="button" class="btn danger" data-del-goal="' + g.id + '">Quitar</button>';
+            gl.appendChild(el);
+          });
+          gl.querySelectorAll("[data-del-goal]").forEach(btn => {
+            btn.addEventListener("click", () => {
+              state.goals = state.goals.filter(x => x.id !== btn.dataset.delGoal);
+              saveState();
+              render();
+              showToast("Meta eliminada");
+            });
+          });
+        }
+      }
+
+      // ===== EVENTOS =====
+      document.querySelectorAll(".tab").forEach(tab => {
+        tab.addEventListener("click", () => {
+          document.querySelectorAll(".tab").forEach(t => t.classList.toggle("active", t === tab));
+          document.querySelectorAll(".panel").forEach(p => {
+            p.classList.toggle("active", p.id === "panel-" + tab.dataset.tab);
+          });
+        });
+      });
+
+      document.getElementById("themeToggle").addEventListener("click", cycleTheme);
+
+      document.getElementById("reminderBannerClose").addEventListener("click", () => {
+        state._bannerDismissed = true;
+        document.getElementById("reminderBanner").classList.remove("show");
+      });
+
+      document.getElementById("incomeNet").addEventListener("input", e => {
+        state.incomeNet = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+      document.getElementById("incomeVariable").addEventListener("input", e => {
+        state.incomeVariable = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+
+      document.querySelectorAll("#profilePills .pill").forEach(pill => {
+        pill.addEventListener("click", () => {
+          state.profile = pill.dataset.profile;
+          saveState();
+          render();
+        });
+      });
+
+      document.getElementById("addDebtBtn").addEventListener("click", () => {
+        const name = document.getElementById("debtName").value.trim() || "Deuda";
+        const balance = Number(document.getElementById("debtBalance").value) || 0;
+        const apr = Number(document.getElementById("debtApr").value) || 0;
+        const minPayment = Number(document.getElementById("debtMin").value) || 0;
+        const payDay = Math.min(31, Math.max(1, Number(document.getElementById("debtPayDay").value) || 1));
+        if (balance <= 0) { showToast("Ingresa un saldo válido"); return; }
+        state.debts.push({
+          id: "debt-" + Date.now(),
+          name, balance, apr, minPayment, payDay
+        });
+        saveState();
+        document.getElementById("debtName").value = "";
+        document.getElementById("debtBalance").value = "";
+        document.getElementById("debtApr").value = "";
+        document.getElementById("debtMin").value = "";
+        document.getElementById("debtPayDay").value = "";
+        render();
+        showToast("Deuda agregada");
+      });
+
+      document.getElementById("extraPayment").addEventListener("input", e => {
+        state.extraPayment = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+
+      document.getElementById("strategy").addEventListener("change", e => {
+        state.strategy = e.target.value;
+        saveState();
+        render();
+      });
+
+      document.getElementById("simulateBtn").addEventListener("click", () => {
+        const extraSim = Math.max(0, Number(document.getElementById("simExtra").value) || 0);
+        const base = simulateDebts(Math.max(0, Number(state.extraPayment) || 0));
+        const withSim = simulateDebts(Math.max(0, Number(state.extraPayment) || 0) + extraSim);
+        const savedMonths = Math.max(0, base.months - withSim.months);
+        const savedInterest = Math.max(0, base.totalInterest - withSim.totalInterest);
+        document.getElementById("simResult").textContent =
+          "Con +" + mxn(extraSim) + " al mes: terminas en " + withSim.months +
+          " meses (ahorras " + savedMonths + " meses y " + mxn(savedInterest) + " de interés).";
+      });
+
+      document.getElementById("emergencyCurrent").addEventListener("input", e => {
+        state.emergencyCurrent = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+      document.getElementById("emergencyMonths").addEventListener("change", e => {
+        state.emergencyMonths = Number(e.target.value) || 6;
+        saveState();
+        render();
+      });
+      document.getElementById("monthlyEssentials").addEventListener("input", e => {
+        state.monthlyEssentials = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+      document.getElementById("monthlySaving").addEventListener("input", e => {
+        state.monthlySaving = Math.max(0, Number(e.target.value) || 0);
+        saveState();
+        render();
+      });
+
+      document.getElementById("addGoalBtn").addEventListener("click", () => {
+        const name = document.getElementById("goalName").value.trim() || "Meta";
+        const target = Number(document.getElementById("goalTarget").value) || 0;
+        const months = Math.max(1, Number(document.getElementById("goalMonths").value) || 12);
+        const saved = Math.max(0, Number(document.getElementById("goalSaved").value) || 0);
+        if (target <= 0) { showToast("Ingresa una meta válida"); return; }
+        state.goals.push({ id: "goal-" + Date.now(), name, target, months, saved });
+        saveState();
+        document.getElementById("goalName").value = "";
+        document.getElementById("goalTarget").value = "";
+        document.getElementById("goalMonths").value = "";
+        document.getElementById("goalSaved").value = "";
+        render();
+        showToast("Meta agregada");
+      });
+
+      document.getElementById("notifyToggle").addEventListener("change", async e => {
+        const want = e.target.checked;
+        if (!want) {
+          state.notify = false;
+          saveState();
+          showToast("Notificaciones desactivadas");
+          return;
+        }
+        if (!("Notification" in window)) {
+          e.target.checked = false;
+          showToast("Este navegador no soporta notificaciones");
+          return;
+        }
+        try {
+          const perm = await Notification.requestPermission();
+          if (perm === "granted") {
+            state.notify = true;
+            saveState();
+            showToast("Notificaciones activadas");
+            renderReminders();
+          } else {
+            e.target.checked = false;
+            showToast("Permiso denegado");
+          }
+        } catch (err) {
+          e.target.checked = false;
+          showToast("No se pudo activar");
+        }
+      });
+
+      document.getElementById("testNotifyBtn").addEventListener("click", () => {
+        if (!("Notification" in window)) { showToast("Sin soporte de notificaciones"); return; }
+        if (Notification.permission !== "granted") {
+          showToast("Activa primero el interruptor");
+          return;
+        }
+        try {
+          new Notification("Prueba de recordatorio", {
+            body: "Así se verán tus avisos de pago.",
+            icon: "icons/icon-192.svg"
+          });
+        } catch (e) {
+          showToast("No se pudo mostrar");
+        }
+      });
+
+      document.getElementById("exportExcelBtn").addEventListener("click", () => {
+        const esc = s => String(s == null ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+        let xmlRows = "<Row>" + ["Tipo","Nombre","Saldo/Meta","APR/Meses","Mín/Ahorrado","Pago/Aportación","Día pago"]
+          .map(h => '<Cell ss:StyleID="h"><Data ss:Type="String">' + esc(h) + "</Data></Cell>").join("") + "</Row>";
+        state.debts.forEach(d => {
+          xmlRows += "<Row>" +
+            '<Cell><Data ss:Type="String">Deuda</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + esc(d.name) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Number(d.balance)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Number(d.apr)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Number(d.minPayment)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="String"></Data></Cell>' +
+            '<Cell><Data ss:Type="Number">' + (Number(d.payDay)||0) + "</Data></Cell>" +
+            "</Row>";
+        });
+        state.goals.forEach(g => {
+          const needed = Math.max(0, (Number(g.target)||0) - (Number(g.saved)||0));
+          const monthly = g.months > 0 ? needed / g.months : needed;
+          xmlRows += "<Row>" +
+            '<Cell><Data ss:Type="String">Meta</Data></Cell>' +
+            '<Cell><Data ss:Type="String">' + esc(g.name) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Number(g.target)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Number(g.months)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Number(g.saved)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="Number">' + (Math.round(monthly)||0) + "</Data></Cell>" +
+            '<Cell><Data ss:Type="String"></Data></Cell>' +
+            "</Row>";
+        });
+        const xml =
+          '<?xml version="1.0"?><?mso-application progid="Excel.Sheet"?>' +
+          '<Workbook xmlns="urn:schemas-microsoft-com:office:spreadsheet" xmlns:ss="urn:schemas-microsoft-com:office:spreadsheet">' +
+          '<Styles><Style ss:ID="h"><Font ss:Bold="1"/></Style></Styles>' +
+          '<Worksheet ss:Name="Calculadora"><Table>' + xmlRows + "</Table></Worksheet></Workbook>";
+        const blob = new Blob([xml], { type: "application/vnd.ms-excel;charset=utf-8" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = "calculadora-financiera.xls";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+        showToast("Excel exportado");
+      });
+
+      document.getElementById("resetBtn").addEventListener("click", () => {
+        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+        state = JSON.parse(JSON.stringify(defaultState));
+        render();
+        showToast("Datos reiniciados");
+      });
+
+      if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) {
+        navigator.serviceWorker.register("sw.js").catch(() => {});
+      }
+
+      window.addEventListener("beforeinstallprompt", e => {
+        e.preventDefault();
+        deferredPrompt = e;
+        document.getElementById("installBtn").style.display = "inline-block";
+      });
+
+      document.getElementById("installBtn").addEventListener("click", async () => {
+        if (!deferredPrompt) return;
+        deferredPrompt.prompt();
+        await deferredPrompt.userChoice;
+        deferredPrompt = null;
+        document.getElementById("installBtn").style.display = "none";
+      });
+
+      initThemeWatcher();
+      render();
+    })();
+  </script>
+</body>
+</html>
